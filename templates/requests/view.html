@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Request #{{ request.id }} - Systems Access Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-file-text"></i> Request #{{ request.id }}</h2>
+        <p class="text-muted">Access request details and status</p>
+    </div>
+    <div class="col-auto">
+        {% if current_user.is_approver() and request.status == 'pending' %}
+        <a href="{{ url_for('approve_request', request_id=request.id) }}" class="btn btn-success">
+            <i class="bi bi-check-circle"></i> Approve/Reject
+        </a>
+        {% endif %}
+        <a href="{{ url_for('list_requests') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Request Information -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Request Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Request ID:</strong>
+                        <p class="mb-0">#{{ request.id }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Status:</strong>
+                        <p class="mb-0">
+                            {% if request.status == 'pending' %}
+                                <span class="badge bg-warning status-badge">Pending</span>
+                            {% elif request.status == 'approved' %}
+                                <span class="badge bg-success status-badge">Approved</span>
+                            {% elif request.status == 'rejected' %}
+                                <span class="badge bg-danger status-badge">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-info status-badge">{{ request.status|title }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>System/Application:</strong>
+                        <p class="mb-0"><i class="bi bi-app"></i> {{ request.system.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Access Level:</strong>
+                        <p class="mb-0">{{ request.access_level|title }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Priority:</strong>
+                        <p class="mb-0">
+                            {% if request.priority == 'urgent' %}
+                                <span class="badge bg-danger">Urgent</span>
+                            {% elif request.priority == 'high' %}
+                                <span class="badge bg-warning">High</span>
+                            {% elif request.priority == 'low' %}
+                                <span class="badge bg-secondary">Low</span>
+                            {% else %}
+                                <span class="badge bg-primary">Normal</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Created:</strong>
+                        <p class="mb-0">{{ request.created_at|datetime }}</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <strong>Business Justification:</strong>
+                    <p class="mb-0 bg-light p-3 rounded">{{ request.justification }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Information -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Employee Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Name:</strong>
+                        <p class="mb-0">{{ request.employee_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Email:</strong>
+                        <p class="mb-0">{{ request.employee_email }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Department:</strong>
+                        <p class="mb-0">{{ request.employee_department }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Start Date:</strong>
+                        <p class="mb-0">{{ request.start_date|date }}</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Manager:</strong>
+                        <p class="mb-0">{{ request.manager_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Requested By:</strong>
+                        <p class="mb-0">{{ request.requester.full_name }} ({{ request.requester.username }})</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approval Information -->
+        {% if request.status in ['approved', 'rejected'] %}
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Approval Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Approver:</strong>
+                        <p class="mb-0">{{ request.approver.full_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Decision Date:</strong>
+                        <p class="mb-0">{{ request.approval_date|datetime }}</p>
+                    </div>
+                </div>
+
+                {% if request.approval_notes %}
+                <div>
+                    <strong>Approver Notes:</strong>
+                    <p class="mb-0 bg-light p-3 rounded">{{ request.approval_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Audit Trail -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Audit Trail</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if audit_trail %}
+                <div class="list-group list-group-flush">
+                    {% for log in audit_trail %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ log.action|replace('_', ' ')|title }}</strong>
+                            <small class="text-muted">{{ log.timestamp|datetime }}</small>
+                        </div>
+                        <small class="text-muted">{{ log.user.full_name }}</small>
+                        {% if log.details %}
+                        <p class="mb-0 mt-1"><small>{{ log.details }}</small></p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-3 text-center text-muted">
+                    No audit trail available
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

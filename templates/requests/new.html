@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}New Access Request - Systems Access Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-plus-circle"></i> New Access Request</h2>
+        <p class="text-muted">Submit a new systems access request for employee onboarding</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('new_request') }}">
+                    {{ form.hidden_tag() }}
+
+                    <!-- System Information -->
+                    <h5 class="mb-3"><i class="bi bi-app"></i> System Information</h5>
+
+                    <div class="mb-3">
+                        {{ form.system_id.label(class="form-label") }}
+                        {{ form.system_id(class="form-select" + (" is-invalid" if form.system_id.errors else "")) }}
+                        {% if form.system_id.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.system_id.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.access_level.label(class="form-label") }}
+                        {{ form.access_level(class="form-select" + (" is-invalid" if form.access_level.errors else "")) }}
+                        {% if form.access_level.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.access_level.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.justification.label(class="form-label") }}
+                        {{ form.justification(class="form-control" + (" is-invalid" if form.justification.errors else ""), rows="4") }}
+                        <small class="form-text text-muted">Explain why this access is needed (20-500 characters)</small>
+                        {% if form.justification.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.justification.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <!-- Employee Information -->
+                    <h5 class="mb-3 mt-4"><i class="bi bi-person"></i> Employee Information</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.employee_name.label(class="form-label") }}
+                            {{ form.employee_name(class="form-control" + (" is-invalid" if form.employee_name.errors else "")) }}
+                            {% if form.employee_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.employee_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            {{ form.employee_email.label(class="form-label") }}
+                            {{ form.employee_email(class="form-control" + (" is-invalid" if form.employee_email.errors else "")) }}
+                            {% if form.employee_email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.employee_email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.employee_department.label(class="form-label") }}
+                            {{ form.employee_department(class="form-control" + (" is-invalid" if form.employee_department.errors else "")) }}
+                            {% if form.employee_department.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.employee_department.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            {{ form.start_date.label(class="form-label") }}
+                            {{ form.start_date(class="form-control" + (" is-invalid" if form.start_date.errors else "")) }}
+                            {% if form.start_date.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.start_date.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.manager_name.label(class="form-label") }}
+                        {{ form.manager_name(class="form-control" + (" is-invalid" if form.manager_name.errors else "")) }}
+                        {% if form.manager_name.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.manager_name.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <!-- Request Details -->
+                    <h5 class="mb-3 mt-4"><i class="bi bi-info-circle"></i> Request Details</h5>
+
+                    <div class="mb-4">
+                        {{ form.priority.label(class="form-label") }}
+                        {{ form.priority(class="form-select" + (" is-invalid" if form.priority.errors else "")) }}
+                        {% if form.priority.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.priority.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-lightbulb"></i> Tips</h6>
+                <ul class="small mb-0">
+                    <li>Provide a clear business justification for the access request</li>
+                    <li>Include the employee's start date for timely provisioning</li>
+                    <li>Select the appropriate access level based on job requirements</li>
+                    <li>Use "Urgent" priority only for immediate needs</li>
+                    <li>Requests are reviewed by IT approvers before provisioning</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-3 bg-light">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-question-circle"></i> Need Help?</h6>
+                <p class="small mb-0">Contact IT Support if you have questions about access requirements or the approval process.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
